@@ -15,7 +15,6 @@
     "url": "https://github.com/davidmarcantonio/homebridge-eufy-privacy-switch/issues"
   },
   "homepage": "https://github.com/davidmarcantonio/homebridge-eufy-privacy-switch#readme",
-  "private": true,
   "keywords": [
     "homebridge-plugin",
     "eufy",
@@ -35,7 +34,8 @@
   "scripts": {
     "build": "rm -rf dist && tsc",
     "watch": "tsc --watch",
-    "dev": "npm run build && node dev/run.mjs"
+    "dev": "npm run build && node dev/run.mjs",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@homebridge/plugin-ui-utils": "^2.3.1",
