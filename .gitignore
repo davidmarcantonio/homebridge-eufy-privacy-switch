@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.rtsp-url
+*.pcap
+spike/credentials.json
+spike/session/
+spike/captcha.png
+dev/storage/
+spike/guest/
+*.tgz
+dev/ui-test.html
+.DS_Store
+.claude/

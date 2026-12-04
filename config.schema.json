@@ -1,0 +1,72 @@
+{
+  "pluginAlias": "EufyPrivacySwitch",
+  "pluginType": "platform",
+  "singular": true,
+  "strictValidation": false,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "Eufy Privacy Switch",
+        "required": true
+      },
+      "username": {
+        "title": "eufy account email",
+        "type": "string",
+        "required": true
+      },
+      "password": {
+        "title": "eufy account password",
+        "type": "string",
+        "required": true,
+        "x-schema-form": {
+          "type": "password"
+        }
+      },
+      "country": {
+        "title": "Country code",
+        "type": "string",
+        "default": "US",
+        "description": "Two-letter country of the eufy account, for example US."
+      },
+      "verificationCode": {
+        "title": "Verification code",
+        "type": "string",
+        "description": "Only needed the first time. If the log says eufy emailed a verification code, enter it here and restart the plugin. The login is then saved and this field is ignored."
+      },
+      "captchaCode": {
+        "title": "Captcha text",
+        "type": "string",
+        "description": "Only if the log says eufy asked for a captcha. Open the captcha image named in the log, type its characters here and restart."
+      },
+      "confirmTimeoutSeconds": {
+        "title": "Seconds to wait for the camera to confirm",
+        "type": "integer",
+        "default": 15,
+        "minimum": 5,
+        "maximum": 60
+      },
+      "cameras": {
+        "title": "Cameras",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "serial": {
+              "title": "Serial number",
+              "type": "string"
+            },
+            "expose": {
+              "title": "Show a switch in HomeKit",
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "customUi": true
+}

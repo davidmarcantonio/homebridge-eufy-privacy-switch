@@ -1,0 +1,116 @@
+<div id="eps">
+  <p class="mb-2">Some camera makers use your phone's location to turn cameras on when you leave home. Several eufy cameras have no way to know you've left. This plugin bridges that gap: it adds a HomeKit switch for each camera's privacy mode, so an Apple Home automation can turn the camera on when you leave and off when you return.</p>
+
+  <div id="eps-status" class="alert small py-2" role="status" style="display:none"></div>
+
+  <details id="eps-guide" class="mb-3">
+    <summary class="fw-bold">Setup guide</summary>
+    <ol class="small mt-2 mb-0">
+      <li class="mb-1"><strong>Set the camera up in the eufy Security app.</strong> Create a eufy account, add the camera, and check you can switch it on and off in the app. The account is required because the plugin signs in to it to get the keys for talking to your camera.</li>
+      <li class="mb-1"><strong>Choose where recordings go.</strong> eufy cloud storage is optional. A microSD card in the camera, or NAS (RTSP) storage on models that offer it, keeps recordings on your own network. The plugin does not touch recordings or video.</li>
+      <li class="mb-1"><strong>Enter your eufy login below, save, and restart the plugin.</strong> The first time, eufy may email a verification code; if the status above asks for it, enter it under "Only if asked", save and restart once more. A second eufy account that your cameras are shared with is recommended, so the plugin and your phone do not share a sign-in. eufy can ask for a code again later; if a switch stops working, check the status above.</li>
+      <li class="mb-1"><strong>Pick your cameras.</strong> Reopen these settings. Cameras that already work with Apple Home are off by default, since Apple Home can already control them. Save and restart if you change anything.</li>
+      <li class="mb-1"><strong>Add the switches to Apple Home.</strong> In the Homebridge UI, show this plugin's QR code (its child bridge, if you run it as one) and scan it in the Home app with Add Accessory.</li>
+      <li class="mb-0"><strong>Create two automations in the Home app.</strong> "When the last person leaves home": turn the camera switches on. "When the first person arrives home": turn them off. Location automations need a home hub (Apple TV or HomePod).</li>
+    </ol>
+  </details>
+
+  <h5 class="mb-2">Cameras</h5>
+  <p class="text-muted small mb-2">Switch on means the camera is on. Switch off means privacy mode.</p>
+  <div id="eps-empty" class="alert alert-secondary small" style="display:none">No cameras to show yet. They appear here after the plugin has signed in to eufy.</div>
+  <table class="table table-sm align-middle" id="eps-table" style="display:none">
+    <thead><tr><th>Camera</th><th>Model</th><th>Apple Home</th><th class="text-center">Switch in HomeKit</th></tr></thead>
+    <tbody id="eps-rows"></tbody>
+  </table>
+  <p class="text-muted small" id="eps-updated"></p>
+
+  <h5 class="mt-4 mb-2">eufy account</h5>
+  <div class="mb-2"><label class="form-label small mb-0" for="eps-username">Email</label><input class="form-control form-control-sm" id="eps-username" data-key="username" type="email" autocomplete="off"></div>
+  <div class="mb-2"><label class="form-label small mb-0" for="eps-password">Password</label><input class="form-control form-control-sm" id="eps-password" data-key="password" type="password" autocomplete="new-password"></div>
+  <div class="mb-2"><label class="form-label small mb-0" for="eps-country">Country code</label><input class="form-control form-control-sm" id="eps-country" data-key="country" maxlength="2" placeholder="US"><div class="form-text small">Two letters, matching the region of your eufy account.</div></div>
+
+  <h5 class="mt-4 mb-2">Only if asked</h5>
+  <div class="mb-2"><label class="form-label small mb-0" for="eps-code">Verification code</label><input class="form-control form-control-sm" id="eps-code" data-key="verificationCode" autocomplete="off"><div class="form-text small">The code eufy emailed. Needed once at most; the sign-in is then remembered.</div></div>
+  <div class="mb-2"><label class="form-label small mb-0" for="eps-captcha">Captcha text</label><input class="form-control form-control-sm" id="eps-captcha" data-key="captchaCode" autocomplete="off"><div class="form-text small">The characters in the captcha image named in the Homebridge log.</div></div>
+</div>
+
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const blocks = await homebridge.getPluginConfig();
+  const config = blocks[0] ?? { platform: 'EufyPrivacySwitch', name: 'Eufy Privacy Switch' };
+  const push = () => homebridge.updatePluginConfig([config]);
+
+  // Login fields
+  document.querySelectorAll('#eps [data-key]').forEach((input) => {
+    const key = input.dataset.key;
+    input.value = config[key] ?? '';
+    input.addEventListener('input', () => {
+      const value = input.value.trim();
+      if (value) config[key] = key === 'country' ? value.toUpperCase() : value; else delete config[key];
+      push();
+    });
+  });
+
+  // What the running plugin last reported
+  let found = { updated: null, login: null, cameras: [] };
+  try { found = await homebridge.request('/cameras'); } catch (e) { homebridge.toast.error('Could not read the plugin status.'); }
+  const cameras = found.cameras ?? [];
+  const hasLogin = Boolean(config.username && config.password);
+
+  // Status line: tells the user which setup step they are on
+  const STATUS = {
+    none: ['alert-info', 'Not set up yet. Follow the setup guide below, starting with your eufy login.'],
+    saved: ['alert-info', 'Login saved. Restart the plugin so it can sign in to eufy.'],
+    connecting: ['alert-info', 'Signing in to eufy. Reopen these settings in a moment.'],
+    'needs-code': ['alert-warning', 'eufy emailed a verification code. Enter it under "Only if asked", save, and restart the plugin.'],
+    'needs-captcha': ['alert-warning', 'eufy asked for a captcha. The Homebridge log names the image file; type its characters under "Only if asked", save, and restart the plugin.'],
+    error: ['alert-danger', 'The plugin could not sign in to eufy. Check the email, password and country code, then look at the Homebridge log.'],
+    ok: ['alert-success', 'Signed in to eufy.'],
+  };
+  const state = !hasLogin ? 'none' : (found.login && found.login !== 'not-configured' ? found.login : 'saved');
+  const [cls, text] = STATUS[state] ?? STATUS.saved;
+  const status = $('eps-status');
+  status.classList.add(cls);
+  status.textContent = text;
+  status.style.display = '';
+  // Keep the guide open until the plugin is signed in and has found cameras.
+  $('eps-guide').open = !(state === 'ok' && cameras.length > 0);
+
+  if (cameras.length === 0) { $('eps-empty').style.display = ''; return; }
+
+  const BADGE = {
+    yes: ['bg-secondary', 'Works with Apple Home'],
+    no: ['bg-primary', 'No Apple Home support'],
+    unknown: ['bg-light text-dark border', 'Not on our list'],
+  };
+  const chosen = (serial) => (config.cameras ?? []).find((c) => c.serial === serial);
+  const legacyExcluded = (serial) => (config.excludeSerials ?? []).includes(serial);
+  const wants = (cam) => chosen(cam.serial)?.expose ?? (legacyExcluded(cam.serial) ? false : cam.homekit !== 'yes');
+
+  $('eps-rows').innerHTML = cameras.map((cam, i) => {
+    const [badgeCls, badgeText] = BADGE[cam.homekit] ?? BADGE.unknown;
+    return `
+    <tr>
+      <td>${esc(cam.name)}<div class="text-muted small"><code>${esc(cam.serial)}</code></div></td>
+      <td>${esc(cam.productName || cam.model)}<div class="text-muted small">${esc(cam.model)}</div></td>
+      <td><span class="badge ${badgeCls}">${badgeText}</span>${cam.homekitNote ? `<div class="text-muted small">${esc(cam.homekitNote)}</div>` : ''}</td>
+      <td class="text-center"><div class="form-check form-switch d-inline-block"><input class="form-check-input" type="checkbox" role="switch" data-i="${i}" aria-label="Show a switch for ${esc(cam.name)}" ${wants(cam) ? 'checked' : ''}></div></td>
+    </tr>`;
+  }).join('');
+  $('eps-table').style.display = '';
+  if (found.updated) $('eps-updated').textContent = `Last reported by the plugin: ${new Date(found.updated).toLocaleString()}. Changes take effect after you save and restart the plugin.`;
+
+  $('eps-rows').addEventListener('change', (ev) => {
+    const box = ev.target.closest('input[data-i]');
+    if (!box) return;
+    const cam = cameras[Number(box.dataset.i)];
+    // Record an explicit choice for every listed camera so the saved config says exactly what is shown.
+    config.cameras = cameras.map((c) => ({ serial: c.serial, expose: c.serial === cam.serial ? box.checked : wants(c) }));
+    delete config.excludeSerials;
+    push();
+  });
+})();
+</script>

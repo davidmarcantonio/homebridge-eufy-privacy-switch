@@ -1,0 +1,7 @@
+{
+  "name": "eufy-privacy-spike",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway test: toggle eufy S350 privacy mode via eufy-security-client",
+  "dependencies": { "eufy-security-client": "4.1.1-1" }
+}

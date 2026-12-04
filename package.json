@@ -1,0 +1,49 @@
+{
+  "name": "homebridge-eufy-privacy-switch",
+  "displayName": "Eufy Privacy Switch",
+  "version": "0.3.0",
+  "description": "HomeKit switches that turn eufy cameras on and off (privacy mode), for use in leave/arrive automations.",
+  "type": "module",
+  "main": "dist/index.js",
+  "license": "MIT",
+  "author": "David Marcantonio",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/davidmarcantonio/homebridge-eufy-privacy-switch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/davidmarcantonio/homebridge-eufy-privacy-switch/issues"
+  },
+  "homepage": "https://github.com/davidmarcantonio/homebridge-eufy-privacy-switch#readme",
+  "private": true,
+  "keywords": [
+    "homebridge-plugin",
+    "eufy",
+    "camera",
+    "privacy"
+  ],
+  "engines": {
+    "node": "^24.0.0 || ^26.0.0",
+    "homebridge": "^1.8.0 || ^2.0.0"
+  },
+  "files": [
+    "dist",
+    "config.schema.json",
+    "homebridge-ui",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "watch": "tsc --watch",
+    "dev": "npm run build && node dev/run.mjs"
+  },
+  "dependencies": {
+    "@homebridge/plugin-ui-utils": "^2.3.1",
+    "eufy-security-client": "4.1.1-1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "homebridge": "^2.5.1",
+    "typescript": "^5.9.3"
+  }
+}
