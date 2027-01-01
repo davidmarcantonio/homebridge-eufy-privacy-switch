@@ -4,7 +4,7 @@
 // a model that Apple Home can already control gets no switch unless the user
 // turns one on. The user's own choice always wins.
 //
-// Compiled 2026-12-04 from eufy's support pages:
+// Compiled 2027-01-01 from eufy's support pages:
 //   https://service.eufy.com/article-description/HomeKit-on-eufy-Devices
 //   https://service.eufy.com/article-description/Compatibility-Between-eufy-Devices-and-Smart-Home-Devices
 //   https://service.eufy.com/article-description/Indoor-Cam-S350-FAQ
@@ -12,6 +12,8 @@
 //   https://service.eufy.com/article-description/Is-eufy-floodlight-HomeKit-compatible
 //   https://service.eufy.com/article-description/Is-eufy-doorbell-HomeKit-compatible
 //   https://www.eufy.com/blogs/video-doorbell/homekit-video-doorbell
+//   https://www.eufy.com/products/t8l60110
+//   https://www.eufy.com/eufy-tracklight-cam-s1
 // To add a model: add a line below. 'yes' and 'no' should each rest on a eufy
 // statement; leave a model out (it shows as "unknown") when eufy says nothing.
 
@@ -37,6 +39,7 @@ const MODELS: Record<string, ModelInfo> = {
   T8142: { name: 'eufyCam 2C Pro', homekit: 'yes', note: VIA_HB2 },
   T8162: { name: 'eufyCam S3 Pro', homekit: 'yes', note: VIA_HB3 },
   T8215: { name: 'Video Doorbell S4', homekit: 'yes', note: VIA_HB3 },
+  T8L60: { name: 'TrackLight Cam S1', homekit: 'yes', note: VIA_HB3 },
 
   // No Apple Home support, stated by eufy for the model or its product family
   T8416: { name: 'Indoor Cam S350', homekit: 'no' },

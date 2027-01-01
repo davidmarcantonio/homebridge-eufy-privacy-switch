@@ -51,7 +51,7 @@ You can override the default for any camera. The model list lives in [`src/homek
 
 ### Models the plugin knows about
 
-Compiled 2026-12-04 from eufy support pages (linked in `src/homekitModels.ts`). eufy changes this over time, so treat it as a starting point.
+Compiled 2027-01-01 from eufy support pages (linked in `src/homekitModels.ts`). eufy changes this over time, so treat it as a starting point.
 
 | Model | Product | Apple Home | Note |
 |---|---|---|---|
@@ -64,6 +64,7 @@ Compiled 2026-12-04 from eufy support pages (linked in `src/homekitModels.ts`). 
 | T8142 | eufyCam 2C Pro | Works with Apple Home | Through HomeBase 2 |
 | T8162 | eufyCam S3 Pro | Works with Apple Home | Through HomeBase 3 (S380) |
 | T8215 | Video Doorbell S4 | Works with Apple Home | Through HomeBase 3 (S380) |
+| T8L60 | TrackLight Cam S1 | Works with Apple Home | Through HomeBase 3 (S380) |
 | T8416 | Indoor Cam S350 | No Apple Home support |  |
 | T8414 | Indoor Cam Mini 2K | No Apple Home support |  |
 | T8401 | Indoor Cam 1080p | No Apple Home support |  |
